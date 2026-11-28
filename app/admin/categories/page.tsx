@@ -14,6 +14,7 @@ import {
   Layers
 } from "lucide-react";
 import Image from "next/image";
+import { useDebouncedValue } from "@/lib/performance";
 
 interface Category {
   name: string;
@@ -32,6 +33,7 @@ export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
@@ -85,7 +87,7 @@ export default function CategoriesPage() {
   };
 
   const filteredCategories = categories.filter((cat) =>
-    cat.name.toLowerCase().includes(searchTerm.toLowerCase())
+    cat.name.toLowerCase().includes(debouncedSearchTerm.toLowerCase())
   );
 
   if (loading) {

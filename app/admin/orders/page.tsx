@@ -18,6 +18,7 @@ import {
   Hash
 } from "lucide-react";
 import Image from "next/image";
+import { useDebouncedValue } from "@/lib/performance";
 
 // 1. Created clear structural interfaces for addresses instead of using 'any'
 interface AddressDetails {
@@ -69,6 +70,7 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [editingStatus, setEditingStatus] = useState(false);
@@ -115,9 +117,9 @@ export default function OrdersPage() {
   const filteredOrders = orders.filter((order) => {
     const addrString = renderAddress(order.address).toLowerCase();
     return (
-      (order._id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      addrString.includes(searchTerm.toLowerCase())) &&
+      (order._id.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+      order.user?.name?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+      addrString.includes(debouncedSearchTerm.toLowerCase())) &&
       (statusFilter === "all" || order.status === statusFilter)
     );
   });

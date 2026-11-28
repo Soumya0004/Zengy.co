@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, ReactNode, HTMLAttributes } from 'react';
+import { throttle } from '@/lib/performance';
 
 interface MagnetProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
@@ -32,7 +33,7 @@ const Magnet: React.FC<MagnetProps> = ({
       return;
     }
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const handleMouseMove = throttle((e: MouseEvent) => {
       if (!magnetRef.current) return;
 
       const { left, top, width, height } = magnetRef.current.getBoundingClientRect();
@@ -51,10 +52,11 @@ const Magnet: React.FC<MagnetProps> = ({
         setIsActive(false);
         setPosition({ x: 0, y: 0 });
       }
-    };
+    }, 16);
 
     window.addEventListener('mousemove', handleMouseMove);
     return () => {
+      handleMouseMove.cancel();
       window.removeEventListener('mousemove', handleMouseMove);
     };
   }, [padding, disabled, magnetStrength]);

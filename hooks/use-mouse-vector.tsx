@@ -1,4 +1,5 @@
 import { RefObject, useEffect, useState } from "react"
+import { throttle } from "@/lib/performance"
 
 export const useMouseVector = (
   containerRef?: RefObject<HTMLElement | SVGElement>
@@ -30,20 +31,23 @@ export const useMouseVector = (
       lastPosition = { x: newX, y: newY }
     }
 
-    const handleMouseMove = (ev: MouseEvent) => {
+    const handleMouseMove = throttle((ev: MouseEvent) => {
       updatePosition(ev.clientX, ev.clientY)
-    }
+    }, 16)
 
-    const handleTouchMove = (ev: TouchEvent) => {
+    const handleTouchMove = throttle((ev: TouchEvent) => {
       const touch = ev.touches[0]
+      if (!touch) return
       updatePosition(touch.clientX, touch.clientY)
-    }
+    }, 16)
 
     // Listen for both mouse and touch events
     window.addEventListener("mousemove", handleMouseMove)
     window.addEventListener("touchmove", handleTouchMove)
 
     return () => {
+      handleMouseMove.cancel()
+      handleTouchMove.cancel()
       window.removeEventListener("mousemove", handleMouseMove)
       window.removeEventListener("touchmove", handleTouchMove)
     }

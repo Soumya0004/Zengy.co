@@ -18,6 +18,7 @@ import LoginCard from "./LoginCard";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRouter, usePathname } from "next/navigation";
+import { throttle } from "@/lib/performance";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -152,17 +153,19 @@ export default function Nav() {
 
     let last = 0;
 
-    const onScroll = () => {
+    const updateMobileNav = () => {
       const cur = window.scrollY;
-
       setHideMobile(cur > last && cur > 80);
-
       last = cur;
     };
 
-    window.addEventListener("scroll", onScroll);
+    const onScroll = throttle(updateMobileNav, 100);
+    window.addEventListener("scroll", onScroll, { passive: true });
 
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      onScroll.cancel();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [isAdmin]);
 
 

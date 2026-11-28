@@ -8,6 +8,7 @@ import {
   useVelocity,
   useAnimationFrame
 } from 'motion/react';
+import { debounce } from '@/lib/performance';
 
 interface VelocityMapping {
   input: [number, number];
@@ -48,14 +49,18 @@ function useElementWidth<T extends HTMLElement>(ref: React.RefObject<T | null>):
   const [width, setWidth] = useState(0);
 
   useLayoutEffect(() => {
-    function updateWidth() {
+    const updateWidth = () => {
       if (ref.current) {
         setWidth(ref.current.offsetWidth);
       }
-    }
+    };
+    const debouncedUpdateWidth = debounce(updateWidth, 100);
     updateWidth();
-    window.addEventListener('resize', updateWidth);
-    return () => window.removeEventListener('resize', updateWidth);
+    window.addEventListener('resize', debouncedUpdateWidth);
+    return () => {
+      debouncedUpdateWidth.cancel();
+      window.removeEventListener('resize', debouncedUpdateWidth);
+    };
   }, [ref]);
 
   return width;
